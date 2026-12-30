@@ -92,7 +92,9 @@ def write_csv(results, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(BenchmarkResult.__dataclass_fields__))
+        writer = csv.DictWriter(
+            file, fieldnames=list(BenchmarkResult.__dataclass_fields__), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(asdict(result) for result in results)
 
