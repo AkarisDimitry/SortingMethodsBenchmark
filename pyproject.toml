@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sorting-methods-benchmark"
+version = "0.2.0"
+description = "Comparable sorting algorithms, reproducible benchmarks and execution traces"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Juan Manuel Lombardi"}]
+
+[project.scripts]
+sorting-benchmark = "sorting_benchmark.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff"]
+docs = ["sphinx", "sphinx-rtd-theme"]
+examples = ["matplotlib>=3.7", "numpy>=1.24", "Pillow>=10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

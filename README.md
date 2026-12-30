@@ -1,57 +1,60 @@
-# Sorting Algorithms Comparison
+# Sorting Methods Benchmark
 
-![image](https://github.com/AkarisDimitry/SortingMethodsBenchmark/assets/34775621/ace04ddb-6114-452f-a930-7cedc5d6d540)
+Ten sorting algorithms, reproducible performance experiments, and actual execution traces. The project separates algorithm implementations, benchmark workloads, machine-readable results, visualization tools and the original educational notebook.
 
-Este repositorio contiene una implementación y análisis de varios algoritmos de ordenamiento en Python, incluyendo Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort, Counting Sort, Radix Sort, Bucket Sort y Tim Sort. El código incluye funciones para visualizar el tiempo de ejecución de cada algoritmo en diferentes tamaños de lista, así como una función para visualizar el progreso de un algoritmo de ordenamiento en tiempo real. El objetivo es proporcionar una herramienta de referencia y análisis para la comparación del rendimiento de diferentes algoritmos de ordenamiento.
+[Documentation](https://akarisdimitry.github.io/SortingMethodsBenchmark/) · [Gallery](https://akarisdimitry.github.io/SortingMethodsBenchmark/gallery.html) · [Notebook](SortingMethodsBenchmark.ipynb)
 
-## Algoritmos de Ordenamiento
+![Actual execution events for ten sorting methods](examples/results/sorting_steps.gif)
 
-A continuación se describen brevemente los algoritmos de ordenamiento implementados en este repositorio.
+## Installation
 
-1. **Bubble Sort**: Compares and swaps adjacent elements until the list is sorted.
-2. **Selection Sort**: Divides the list into a sorted and an unsorted region, and repeatedly selects the smallest element from the unsorted region and moves it to the sorted region.
-3. **Insertion Sort**: Builds the sorted list one element at a time by inserting each element into its correct position in the already sorted list.
-4. **Merge Sort**: Recursively divides the list into two halves, sorts them, and then merges the sorted halves.
-5. **Quick Sort**: Selects a 'pivot' element and partitions the other elements into two sub-arrays based on the pivot, and then sorts the sub-arrays recursively.
-6. **Heap Sort**: Builds a heap from the input list and utilizes the properties of the heap to sort the list.
-7. **Counting Sort**: Sorts integers by counting the occurrences of each integer in the input list.
-8. **Radix Sort**: Sorts integers digit by digit, using Counting Sort as a subroutine.
-9. **Bucket Sort**: Divides the interval of sorted values into buckets, sorts each bucket, and gathers the sorted values.
-10. **Tim Sort**: A hybrid sorting algorithm derived from Merge Sort and Insertion Sort.
+```bash
+pip install git+https://github.com/AkarisDimitry/SortingMethodsBenchmark.git
+sorting-benchmark --sizes 64 256 1024 --repeats 3 --output benchmark.csv
+```
 
-## Comparación del Orden de Complejidad
+## API
 
-- **Bubble Sort, Selection Sort, Insertion Sort**: \(O(n^2)\)
-- **Merge Sort, Heap Sort, Tim Sort**: \(O(n \log n)\)
-- **Quick Sort**: \(O(n^2)\) worst-case, \(O(n \log n)\) average-case
-- **Counting Sort**: \(O(n + k)\)
-- **Radix Sort**: \(O(nk)\)
-- **Bucket Sort**: \(O(n + n^2/k + k)\)
+```python
+from sorting_benchmark import generate_data, sort_values, benchmark, trace_sort
 
-## Dependencias
+values = generate_data(32, scenario="few_unique", seed=42)
+assert sort_values(values, "quick") == sorted(values)
+results = benchmark(sizes=(64, 256, 1024), repeats=3)
+frames = trace_sort(values, "heap", max_frames=30)
+```
 
-Este código depende de las siguientes bibliotecas de Python:
+| Algorithm | Time complexity | Implementation |
+| --- | --- | --- |
+| Bubble | O(n²), best O(n) | Early exit, last-swap boundary |
+| Selection | O(n²) | Minimum search |
+| Insertion | O(n²), best O(n) | Stable prefix insertion |
+| Merge | O(n log n) | Stable, reusable buffer |
+| Quick | Average O(n log n), worst O(n²) | Median-of-three, three-way partition, iterative stack |
+| Heap | O(n log n) | Iterative sift-down |
+| Counting | O(n + k) for dense range | Adaptive sparse histogram for wide inputs |
+| Radix | O(d(n + 256)) | Stable byte-wise signed integer sorting |
+| Bucket | Distribution-dependent | Adaptive bucket count and local sorting |
+| Timsort | Adaptive O(n log n), best O(n) | Python's built-in sort |
 
-- `random`
-- `numpy`
-- `matplotlib`
+The uniform API returns a sorted copy. Counting and radix accept integer keys; bucket sorting accepts finite numbers. Named functions retain the original notebook's mutation conventions.
 
-## Cómo Ejecutar
+## Benchmarks
 
-1. Clona este repositorio: `git clone https://github.com/yourusername/SortingAlgorithmsComparison.git`
-2. Cambia al directorio del repositorio: `cd SortingAlgorithmsComparison`
-3. Instala las dependencias: `pip install numpy matplotlib`
-4. Ejecuta el código: `python sorting_algorithms.py`
+![Validated median timings](examples/results/benchmark.png)
 
-## Contribuciones
+The example uses 64, 256, 1,024 and 2,048 values across random, sorted, reverse, nearly sorted and duplicate-heavy scenarios. Every sort receives an identical input copy, algorithms are run in shuffled order, and the benchmark records median/minimum/maximum nanoseconds across three repetitions. Input generation, copying, and validation occur outside the timed interval. The CSV contains 200 measured configurations.
 
-Las contribuciones son bienvenidas. Por favor, abre una solicitud de extracción (pull request) con tus cambios.
+The execution animation uses actual states emitted by the algorithms. Each panel's normalized event progress is independent of elapsed performance. Built-in Timsort exposes its initial and final states.
 
-## Licencia
+## Development
 
-Este código se encuentra bajo la licencia MIT.
+```bash
+pip install -e ".[dev,docs,examples]"
+pytest
+ruff check src tests examples
+python examples/render_gallery.py
+sphinx-build -W -b html docs/source docs/_build/html
+```
 
-## Contacto
-
-Si tienes preguntas o comentarios, por favor abre un problema en este repositorio.
-
+72 local checks cover reference equality, edge cases, integer ranges, quicksort robustness, real trace boundaries and CSV output. Distributed under the [MIT license](LICENSE).
